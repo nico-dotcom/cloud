@@ -1,5 +1,5 @@
 services:
-  # Servicio 1: La API (Web Service)
+  # Servicio 1: La API (Web Service) - Esta ya estaba bien
   - type: web
     name: video-api
     env: node
@@ -15,14 +15,16 @@ services:
       - key: AUTH_SECRET # Un secreto simple para proteger tu API
         generateValue: true
 
-  # Servicio 2: El Músculo (Background Worker)
+  # Servicio 2: El Músculo (Background Worker) - CORREGIDO
   - type: worker
     name: video-processor
-    env: node
-    runtime: node # Usaremos Dockerfile para instalar FFmpeg
+    env: docker                # <-- 1. CAMBIO HECHO AQUÍ
+    runtime: docker            # <-- 2. CAMBIO HECHO AQUÍ
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    startCommand: 'node worker.js'
+    # NOTA: El 'startCommand' ahora se ignora,
+    # porque el Dockerfile se encarga de todo.
+    # Tenemos que asegurarnos de que el Dockerfile sea correcto.
     envVars:
       - key: REDIS_URL
         fromService:
@@ -40,7 +42,7 @@ services:
       - key: R2_SECRET_ACCESS_KEY
         value: 'tu-secret-key-de-r2'
 
-  # Servicio 3: La Cola (Redis)
+  # Servicio 3: La Cola (Redis) - Esta ya estaba bien
   - type: redis
     name: jobs-queue
-    ipAllowList: [] # Permite la conexión desde los otros servicios
+    ipAllowList: []
